@@ -1,0 +1,53 @@
+name: Collecte IBU
+
+on:
+  workflow_dispatch:
+    inputs:
+      refresh_final:
+        description: Relire les résultats déjà finalisés
+        type: boolean
+        default: false
+  schedule:
+    - cron: '7,27,47 9-21 * 1,2,3,11,12 *'
+    - cron: '7,27 22 * 1,2,3,11,12 *'
+    - cron: '47 22 * 1,2,3,11,12 *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collect-season
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 -m unittest discover -s tests -v
+      - name: Collecter les données officielles
+        env:
+          REFRESH_FINAL: ${{ inputs.refresh_final || github.event.schedule == '47 22 * 1,2,3,11,12 *' }}
+        run: |
+          flags=()
+          if [[ "$REFRESH_FINAL" == "true" ]]; then flags+=(--refresh-final); fi
+          python3 collect.py --season 2627 "${flags[@]}"
+      - name: Publier les changements de la saison
+        run: |
+          git add -- data/2627.json.gz data/2627.meta.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: actualiser la saison 2026-2027"
+          git push origin HEAD:main
+      - name: Vérifier la révision servie par Biathlon Studio
+        if: vars.STUDIO_PUBLICATION == 'true'
+        env:
+          STUDIO_DEPLOY_HOOK: ${{ secrets.STUDIO_DEPLOY_HOOK }}
+        run: python3 notify_studio.py
