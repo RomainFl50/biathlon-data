@@ -186,7 +186,15 @@ def collect(season, previous=None, refresh_final=False, *, request=fetch):
 
 
 def sporting_content(snapshot):
-    return {key: snapshot[key] for key in ("events", "calendar", "cups", "cup_catalog")} | {
+    cups = []
+    for cup in snapshot["cups"]:
+        table = cup["standings"]
+        if not table["Rows"]:
+            # IBU stamps empty standings with the request time before the first race.
+            table = {key: value for key, value in table.items() if key != "AsOf"}
+        cups.append({**cup, "standings": table})
+    return {key: snapshot[key] for key in ("events", "calendar", "cup_catalog")} | {
+        "cups": cups,
         "races": [{key: value for key, value in race.items() if key != "sources"}
                   for race in snapshot["races"]]
     }

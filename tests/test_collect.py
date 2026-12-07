@@ -95,6 +95,15 @@ class PublicationTests(unittest.TestCase):
                     self.run_collect(refresh=True)
                 self.assertEqual((self.gzip.read_bytes(), self.meta.read_bytes()), (snapshot, meta))
 
+    def test_empty_cup_clock_does_not_publish_until_there_are_points(self):
+        table = self.api.responses["CupResults"]
+        table.update(Rows=[], AsOf="2026-12-07T18:00:00Z")
+        _, first = self.run_collect()
+        table["AsOf"] = "2026-12-07T18:20:00Z"
+        self.assertEqual(self.run_collect(), (False, first))
+        table["Rows"] = [{"Name": "Athlete", "Score": "90"}]
+        self.assertTrue(self.run_collect()[0])
+
     def test_upcoming_course_does_not_fetch_results(self):
         self.api.responses["Competitions"][0]["StatusText"] = "Coming up"
         self.assertEqual(self.run_collect()[1]["completed_races"], 0)
