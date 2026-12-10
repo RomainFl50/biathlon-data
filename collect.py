@@ -120,6 +120,10 @@ def race_map(snapshot, group):
     return {entry["race"]["RaceId"]: entry for entry in snapshot.get(group, [])}
 
 
+def is_final(race):
+    return race["StatusText"].casefold() == "final"
+
+
 def cup_map(snapshot):
     return {entry["cup"]["CupId"]: entry["standings"]["Rows"] for entry in snapshot.get("cups", [])}
 
@@ -143,7 +147,7 @@ def collect(season, previous=None, refresh_final=False, *, request=fetch):
     if not calendar:
         raise ValueError("No competitions returned")
     calendar.sort(key=lambda item: (item["race"].get("StartTime") or "", item["race"]["RaceId"]))
-    finals = [item for item in calendar if item["race"]["StatusText"].casefold() == "final"]
+    finals = [item for item in calendar if is_final(item["race"])]
     old_races = race_map(previous or {}, "races")
     if not old_races.keys() <= {item["race"]["RaceId"] for item in finals}:
         raise ValueError("Previously published final missing from calendar")

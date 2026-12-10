@@ -1,0 +1,12 @@
+[Unit]
+Description=Veille des résultats officiels IBU pour Biathlon Studio
+
+[Service]
+WorkingDirectory=%h/Github/biathlon-data
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 -u watch_finals.py --season 2627
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

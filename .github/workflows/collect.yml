@@ -15,14 +15,13 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: collect-season
-  cancel-in-progress: false
-
 jobs:
   collect:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    concurrency:
+      group: collect-season
+      cancel-in-progress: false
     timeout-minutes: 30
     permissions:
       contents: write
@@ -46,8 +45,19 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "data: actualiser la saison 2026-2027"
           git push origin HEAD:main
+  verify_studio:
+    needs: collect
+    if: vars.STUDIO_PUBLICATION == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    concurrency:
+      group: verify-studio
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Vérifier la révision servie par Biathlon Studio
-        if: vars.STUDIO_PUBLICATION == 'true'
         env:
           STUDIO_DEPLOY_HOOK: ${{ secrets.STUDIO_DEPLOY_HOOK }}
         run: python3 notify_studio.py
