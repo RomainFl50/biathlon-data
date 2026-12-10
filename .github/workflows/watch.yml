@@ -1,0 +1,85 @@
+name: Veille des arrivées IBU
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3,9,15,21 * 1,2,3,11,12 *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ibu-finish-watch
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.next.outputs.mode }}
+      race: ${{ steps.next.outputs.race }}
+      planned_at: ${{ steps.next.outputs.planned_at }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - id: next
+        run: |
+          echo "planned_at=$(date +%s)" >> "$GITHUB_OUTPUT"
+          python3 watch_finals.py --season 2627 --plan
+
+  wait:
+    needs: plan
+    if: needs.plan.outputs.mode == 'ibu-wait-1h' || needs.plan.outputs.mode == 'ibu-wait-24h'
+    environment:
+      name: ${{ needs.plan.outputs.mode }}
+      deployment: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Vérifier que la minuterie a bien été appliquée
+        env:
+          MODE: ${{ needs.plan.outputs.mode }}
+          PLANNED_AT: ${{ needs.plan.outputs.planned_at }}
+        run: |
+          seconds=3600
+          if [[ "$MODE" == "ibu-wait-24h" ]]; then seconds=86400; fi
+          if (( $(date +%s) - PLANNED_AT < seconds - 10 )); then
+            echo "::error::Vérifier la minuterie de l’environnement GitHub $MODE."
+            exit 1
+          fi
+
+  watch:
+    needs: plan
+    if: needs.plan.outputs.mode == 'watch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 190
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Détecter le classement officiel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RACE: ${{ needs.plan.outputs.race }}
+        run: python3 -u watch_finals.py --season 2627 --race "$RACE"
+
+  rearm:
+    needs: [wait, watch]
+    if: ${{ !cancelled() && (needs.wait.result == 'success' || needs.watch.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Armer la prochaine vérification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run watch.yml --repo "$GITHUB_REPOSITORY" --ref main

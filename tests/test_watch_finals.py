@@ -96,3 +96,27 @@ class GitHubTests(unittest.TestCase):
         with patch.object(watch, "run_gh") as gh:
             watch.dispatch_collection()
             gh.assert_called_once_with("workflow", "run", "collect.yml", "--ref", "main")
+
+
+class PlanTests(unittest.TestCase):
+    def plan(self, races, published=()):
+        with patch.object(watch, "catalog", return_value=[EVENT]), \
+                patch.object(watch, "fetch", return_value=races), \
+                patch.object(watch, "studio_finals", return_value=set(published)):
+            return watch.plan("2627", NOW)
+
+    def test_selects_github_timer_or_runner_from_official_start(self):
+        for minutes, expected in ((3000, "ibu-wait-24h"), (80, "ibu-wait-1h"), (60, "watch")):
+            with self.subTest(minutes=minutes):
+                race = dict(RACE, StatusText="Start List", StartTime=(NOW + timedelta(minutes=minutes)).isoformat())
+                self.assertEqual(self.plan([race])[:2], (expected, race["RaceId"]))
+
+    def test_reconciles_missing_final_and_stops_after_publication(self):
+        self.assertEqual(self.plan([RACE])[:2], ("watch", RACE["RaceId"]))
+        self.assertEqual(self.plan([RACE], [RACE["RaceId"]]), ("done", "", ""))
+
+    def test_skips_cancelled_race_in_favour_of_next_start(self):
+        next_race = dict(RACE, RaceId=EVENT["EventId"] + "SMSP", StatusText="Start List",
+                         StartTime=(NOW + timedelta(hours=12)).isoformat())
+        self.assertEqual(self.plan([dict(RACE, StatusText="Cancelled"), next_race])[:2],
+                         ("ibu-wait-1h", next_race["RaceId"]))

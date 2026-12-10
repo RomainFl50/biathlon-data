@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import subprocess
 import time
 from datetime import datetime, timedelta, timezone
@@ -48,6 +49,39 @@ def studio_finals(season):
     with urlopen(url, timeout=10) as response:
         calendar = json.load(response)["calendar"]
     return {row["race_id"] for row in calendar if row["status"].casefold() == "final"}
+
+
+def plan(season, now):
+    """Choose the next race from the official calendar, including a recent unpublished final."""
+    events = catalog(fetch, season, "Events", EVENT, "EventId")
+    if not events:
+        raise ValueError("Calendrier IBU vide")
+    try:
+        published = studio_finals(season)
+    except (URLError, TimeoutError, ValueError, KeyError):
+        published = set()
+    for event in sorted(events, key=lambda e: e["StartDate"]):
+        if instant(event["EndDate"]).date() < now.date() - timedelta(days=2):
+            continue
+        races = fetch("Competitions", EventId=event["EventId"])
+        check_ids([race["RaceId"] for race in races], event["EventId"])
+        for race in sorted(races, key=lambda r: r.get("StartTime") or ""):
+            if not race.get("StartTime") or race["StatusText"].casefold() in {"cancelled", "canceled"}:
+                continue
+            start = instant(race["StartTime"])
+            if start < now - timedelta(days=2) or (is_final(race) and race["RaceId"] in published):
+                continue
+            # Keep at least five minutes of margin before the start. Long
+            # waits are GitHub environment timers, outside runner execution.
+            lead = start - now
+            if lead >= timedelta(days=2):
+                mode = "ibu-wait-24h"
+            elif lead >= timedelta(minutes=65):
+                mode = "ibu-wait-1h"
+            else:
+                mode = "watch"
+            return mode, race["RaceId"], start.isoformat()
+    return "done", "", ""
 
 
 def run_gh(*args):
@@ -116,21 +150,36 @@ class FinalWatch:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--season", required=True)
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--plan", action="store_true")
+    action.add_argument("--race")
     args = parser.parse_args()
+    if args.plan:
+        mode, race, start = plan(args.season, datetime.now(timezone.utc))
+        print(f"Mode {mode} · course {race} · départ {start}")
+        if os.environ.get("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                print(f"mode={mode}\nrace={race}", file=output)
+        return
     watch = FinalWatch(args.season)
-    print(f"Veille IBU démarrée pour {args.season}.")
+    print(f"Veille IBU démarrée pour {args.race}.")
     last_interval = None
-    while True:
+    deadline = time.monotonic() + 3 * 3600
+    while time.monotonic() < deadline:
         clock = time.monotonic()
         try:
             delay = watch.check(datetime.now(timezone.utc), clock)
         except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as error:
             print(f"Vérification interrompue ({type(error).__name__}), nouvel essai dans {RACING} s.")
             delay = RACING
+        if args.race in watch.confirmed:
+            print(f"Résultat vérifié pour {args.race}.")
+            return
         if delay != last_interval:
             print(f"Prochaine vérification dans {delay:g} s.")
             last_interval = delay
-        time.sleep(max(1, delay - (time.monotonic() - clock)))
+        time.sleep(max(1, min(clock + delay, deadline) - time.monotonic()))
+    print("Fenêtre de trois heures terminée, nouvelle vérification du programme.")
 
 
 if __name__ == "__main__":
