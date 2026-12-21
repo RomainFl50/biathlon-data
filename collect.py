@@ -70,23 +70,25 @@ def rows(items, names):
     return [fields(item, names) for item in items]
 
 
-def catalog(request, season, resource, names, key):
+def catalog(request, season, resource, names, key, archive=False):
     items = rows(request(resource, SeasonId=season), names)
     items = [item for item in items if str(item["Level"]) == "1"]
     if any(item["SeasonId"] != season for item in items):
         raise ValueError(f"Unexpected season in {resource}")
-    check_ids([item[key] for item in items], "BT" + season)
+    # Some older IBU cups (nations cups, qualifications) carry the season without the BT prefix.
+    check_ids([item[key] for item in items], ("BT" + season, season) if archive else "BT" + season)
     return sorted(items, key=lambda item: item[key])
 
 
 def check_ids(ids, prefix):
+    prefix = prefix if isinstance(prefix, tuple) else (prefix,)
     if len(set(ids)) != len(ids) or any(
         not isinstance(value, str) or not value.startswith(prefix) for value in ids
     ):
-        raise ValueError(f"Duplicate or unexpected identifier under {prefix}")
+        raise ValueError(f"Duplicate or unexpected identifier under {'/'.join(prefix)}")
 
 
-def race_data(request, entry, previous, refresh_final, fetched_at):
+def race_data(request, entry, previous, refresh_final, fetched_at, archive=False):
     race = entry["race"]
     race_id = race["RaceId"]
     team = race["DisciplineId"] in {"RL", "SR"} or (race.get("NrLegs") or 0) > 1
@@ -97,6 +99,9 @@ def race_data(request, entry, previous, refresh_final, fetched_at):
         raise ValueError(f"Missing official result for {race_id}")
     finishers = rows(result["Results"], RESULT)
     if not finishers:
+        if archive:
+            # Some historical races are marked final but the IBU never published their rankings.
+            return None, False
         raise ValueError(f"Empty final result for {race_id}")
     course_times = []
     timing_url = api_url("AnalyticResults", RaceId=race_id, TypeId="CRST")
@@ -128,7 +133,7 @@ def cup_map(snapshot):
     return {entry["cup"]["CupId"]: entry["standings"]["Rows"] for entry in snapshot.get("cups", [])}
 
 
-def collect(season, previous=None, refresh_final=False, *, request=fetch):
+def collect(season, previous=None, refresh_final=False, *, request=fetch, archive=False):
     if not re.fullmatch(r"[0-9]{4}", season):
         raise ValueError("Expected a four-digit season")
     if previous and (previous["season_id"] != season or previous["level"] != 1):
@@ -151,7 +156,7 @@ def collect(season, previous=None, refresh_final=False, *, request=fetch):
     old_races = race_map(previous or {}, "races")
     if not old_races.keys() <= {item["race"]["RaceId"] for item in finals}:
         raise ValueError("Previously published final missing from calendar")
-    cups = catalog(request, season, "Cups", CUP, "CupId")
+    cups = catalog(request, season, "Cups", CUP, "CupId", archive)
     cups.sort(key=lambda cup: (cup.get("DisplayOrder") or 999, cup["CupId"]))
     old_cups = cup_map(previous or {})
 
@@ -173,9 +178,11 @@ def collect(season, previous=None, refresh_final=False, *, request=fetch):
         raise ValueError("Previously published cup missing from catalog")
     with ThreadPoolExecutor(max_workers=5) as pool:
         results = list(pool.map(lambda item: race_data(
-            request, item, old_races.get(item["race"]["RaceId"]), refresh_final, now,
+            request, item, old_races.get(item["race"]["RaceId"]), refresh_final, now, archive,
         ), finals))
         tables = list(pool.map(standings, cups))
+    unpublished = sorted(item["race"]["RaceId"] for item, (entry, _) in zip(finals, results) if entry is None)
+    results = [(entry, cached) for entry, cached in results if entry is not None]
     reused = sum(was_cached for _, was_cached in results)
     scheduled = sum((item["race"].get("StatusText") or item["race"].get("ScheduleStatus") or "")
                     .casefold() not in {"cancelled", "canceled"} for item in calendar)
@@ -185,7 +192,8 @@ def collect(season, previous=None, refresh_final=False, *, request=fetch):
         "races": [entry for entry, _ in results], "cup_catalog": cups, "cups": tables,
         "sync": {"synced_at": now, "scheduled_races": scheduled, "final_races": len(finals),
                  "reused_races": reused, "downloaded_races": len(results) - reused,
-                 "include_course_times": True, "include_all_analytics": False},
+                 "include_course_times": True, "include_all_analytics": False,
+                 **({"finals_without_results": unpublished} if archive else {})},
     }
 
 
@@ -248,13 +256,13 @@ def write_atomic(path, data):
             temp.unlink(missing_ok=True)
 
 
-def publish(season, directory, refresh_final=False, *, request=fetch):
+def publish(season, directory, refresh_final=False, *, request=fetch, archive=False):
     if not re.fullmatch(r"[0-9]{4}", season):
         raise ValueError("Expected a four-digit season")
     path = directory / f"{season}.json.gz"
     index = directory / f"{season}.meta.json"
     previous = json.loads(gzip.decompress(path.read_bytes())) if path.exists() else None
-    current = collect(season, previous, refresh_final, request=request)
+    current = collect(season, previous, refresh_final, request=request, archive=archive)
     directory.mkdir(parents=True, exist_ok=True)
     updated = previous is None or sporting_content(previous) != sporting_content(current)
     if updated:
@@ -275,6 +283,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--season", required=True)
     parser.add_argument("--refresh-final", action="store_true", help="Relire les résultats finalisés")
+    parser.add_argument("--archive", action="store_true",
+                        help="Saison terminée : ignorer les courses finales dont l'IBU n'a publié aucun classement")
     args = parser.parse_args()
-    updated, meta = publish(args.season, DATA, args.refresh_final)
+    updated, meta = publish(args.season, DATA, args.refresh_final, archive=args.archive)
     print(f"{meta['completed_races']} courses finales. Données {'actualisées' if updated else 'inchangées'}.")

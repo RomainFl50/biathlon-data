@@ -112,6 +112,22 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(self.run_collect()[1]["completed_races"], 1)
         self.assertEqual(json.loads(gzip.decompress(self.gzip.read_bytes()))["changes"]["summary"]["new_results"], 1)
 
+    def test_archive_lists_finals_that_never_got_a_ranking(self):
+        self.api.responses["Results"]["Results"] = []
+        updated, meta = publish("2627", self.directory, request=self.api, archive=True)
+        self.assertTrue(updated)
+        self.assertEqual(meta["completed_races"], 0)
+        snapshot = json.loads(gzip.decompress(self.gzip.read_bytes()))
+        self.assertEqual(snapshot["sync"]["finals_without_results"], [self.api.race_id])
+        self.assertEqual(len(snapshot["calendar"]), 1)
+
+    def test_archive_accepts_historical_cup_ids_without_prefix(self):
+        self.api.responses["Cups"][0]["CupId"] = "2627SMNCRL"
+        self.api.responses["CupResults"]["CupId"] = "2627SMNCRL"
+        with self.assertRaises(ValueError):
+            self.run_collect()
+        self.assertTrue(publish("2627", self.directory, request=self.api, archive=True)[0])
+
     def test_rebuilds_an_interrupted_metadata_write(self):
         self.run_collect()
         data = self.gzip.read_bytes()
