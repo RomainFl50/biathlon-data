@@ -121,6 +121,20 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(snapshot["sync"]["finals_without_results"], [self.api.race_id])
         self.assertEqual(len(snapshot["calendar"]), 1)
 
+    def test_archive_keeps_cup_standings_of_a_season_without_events(self):
+        self.api.responses["Events"] = []
+        with self.assertRaises(ValueError):
+            self.run_collect()
+        updated, meta = publish("2627", self.directory, request=self.api, archive=True)
+        self.assertTrue(updated)
+        self.assertEqual(meta["completed_races"], 0)
+        snapshot = json.loads(gzip.decompress(self.gzip.read_bytes()))
+        self.assertEqual((snapshot["events"], snapshot["calendar"]), ([], []))
+        self.assertEqual(len(snapshot["cups"][0]["standings"]["Rows"]), 1)
+        self.api.responses["Cups"] = []
+        with self.assertRaises(ValueError):
+            publish("2627", self.directory, request=self.api, archive=True)
+
     def test_archive_accepts_historical_cup_ids_without_prefix(self):
         self.api.responses["Cups"][0]["CupId"] = "2627SMNCRL"
         self.api.responses["CupResults"]["CupId"] = "2627SMNCRL"

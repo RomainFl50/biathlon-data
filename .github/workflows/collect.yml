@@ -37,6 +37,8 @@ jobs:
           flags=()
           if [[ "$REFRESH_FINAL" == "true" ]]; then flags+=(--refresh-final); fi
           python3 collect.py --season 2627 "${flags[@]}"
+      - name: Contrôler la qualité des données
+        run: python3 check_data.py
       - name: Publier les changements de la saison
         run: |
           git add -- data/2627.json.gz data/2627.meta.json

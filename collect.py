@@ -140,7 +140,8 @@ def collect(season, previous=None, refresh_final=False, *, request=fetch, archiv
         raise ValueError("Previous snapshot belongs to another season or circuit")
     now = datetime.now(timezone.utc).isoformat()
     events = catalog(request, season, "Events", EVENT, "EventId")
-    if not events:
+    # Some archived seasons only kept their final cup standings (1979-1980): no event, no race.
+    if not events and not archive:
         raise ValueError("Empty event calendar")
     calendar = []
     for event in events:
@@ -149,7 +150,7 @@ def collect(season, previous=None, refresh_final=False, *, request=fetch, archiv
         check_ids([race["RaceId"] for race in races], event_id)
         calendar.extend({"event_id": event_id, "race": race} for race in races)
     check_ids([item["race"]["RaceId"] for item in calendar], "BT" + season)
-    if not calendar:
+    if events and not calendar:
         raise ValueError("No competitions returned")
     calendar.sort(key=lambda item: (item["race"].get("StartTime") or "", item["race"]["RaceId"]))
     finals = [item for item in calendar if is_final(item["race"])]
@@ -174,6 +175,8 @@ def collect(season, previous=None, refresh_final=False, *, request=fetch, archiv
             raise ValueError(f"Previously published standings disappeared for {cup_id}")
         return {"cup": cup, "standings": table, "source": api_url("CupResults", CupId=cup_id)}
 
+    if not events and not cups:
+        raise ValueError("Empty season: no event and no cup")
     if not {key for key, table in old_cups.items() if table} <= {cup["CupId"] for cup in cups}:
         raise ValueError("Previously published cup missing from catalog")
     with ThreadPoolExecutor(max_workers=5) as pool:

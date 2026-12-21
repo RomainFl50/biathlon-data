@@ -1,0 +1,505 @@
+{
+  "schema_version": 1,
+  "description": "Courses que l'IBU marque comme finales sans publier de classement (sync.finals_without_results), recoupées avec une source secondaire. Ces données ne sont pas officielles et ne figurent pas dans les archives de saison.",
+  "checked_at": "2026-12-21",
+  "statuses": {
+    "held": "Course disputée : podium donné par la source.",
+    "cancelled": "Course annulée selon la source.",
+    "unconfirmed": "Prévue au calendrier de la source, sans date ni résultat.",
+    "not_listed": "Absente de la source : rien n'indique qu'elle ait eu lieu."
+  },
+  "races": [
+    {
+      "season_id": "8990",
+      "race_id": "BT8990SWRLCP01SMIN",
+      "status": "held",
+      "place": "Obertilliach",
+      "source": "https://en.wikipedia.org/wiki/1989–90_Biathlon_World_Cup",
+      "date": "1989-12-14",
+      "podium": [
+        {
+          "rank": 1,
+          "nat": "GDR",
+          "name": "André Sehmisch"
+        },
+        {
+          "rank": 2,
+          "nat": "URS",
+          "name": "Valeriy Medvedtsev"
+        },
+        {
+          "rank": 3,
+          "nat": "URS",
+          "name": "Sergei Bulygin"
+        }
+      ]
+    },
+    {
+      "season_id": "8990",
+      "race_id": "BT8990SWRLCP01SMRL",
+      "status": "held",
+      "place": "Obertilliach",
+      "source": "https://en.wikipedia.org/wiki/1989–90_Biathlon_World_Cup",
+      "date": "1989-12-17",
+      "podium": [
+        {
+          "rank": 1,
+          "nat": "GDR",
+          "members": [
+            "Frank Luck",
+            "André Sehmisch",
+            "Mark Kirchner",
+            "Birk Anders"
+          ]
+        },
+        {
+          "rank": 2,
+          "nat": "URS",
+          "members": [
+            "Sergei Bulygin",
+            "Sergei Tarasov",
+            "Valeriy Medvedtsev",
+            "Sergei Tchepikov"
+          ]
+        },
+        {
+          "rank": 3,
+          "nat": "ITA",
+          "members": [
+            "Pieralberto Carrara",
+            "Wilfried Pallhuber",
+            "Johann Passler",
+            "Andreas Zingerle"
+          ]
+        }
+      ],
+      "note": "Relais non comptés pour la Coupe du monde selon la source. L'IBU situe l'étape à Obertauern, la source à Obertilliach."
+    },
+    {
+      "season_id": "8990",
+      "race_id": "BT8990SWRLCP01SWRL",
+      "status": "held",
+      "place": "Obertilliach",
+      "source": "https://en.wikipedia.org/wiki/1989–90_Biathlon_World_Cup",
+      "date": "1989-12-17",
+      "podium": [
+        {
+          "rank": 1,
+          "nat": "URS",
+          "members": [
+            "Elena Batsevich",
+            "Svetlana Davidova",
+            "Elena Golovina"
+          ]
+        },
+        {
+          "rank": 2,
+          "nat": "BUL",
+          "members": [
+            "Cvetana Krasteva",
+            "Mariya Manolova",
+            "Iva Shkodreva"
+          ]
+        },
+        {
+          "rank": 3,
+          "nat": "FRG",
+          "members": [
+            "Dorina Pieper",
+            "Inga Kesper",
+            "Petra Schaaf"
+          ]
+        }
+      ],
+      "note": "Relais 3 x 6 km selon la source, 4 x 7,5 km selon l'IBU."
+    },
+    {
+      "season_id": "8990",
+      "race_id": "BT8990SWRLCP02SWSP",
+      "status": "held",
+      "place": "Antholz-Anterselva",
+      "source": "https://en.wikipedia.org/wiki/1989–90_Biathlon_World_Cup",
+      "date": "1990-01-19",
+      "podium": [
+        {
+          "rank": 1,
+          "nat": "TCH",
+          "name": "Jiřina Adamičková"
+        },
+        {
+          "rank": 2,
+          "nat": "URS",
+          "name": "Svetlana Panyutina"
+        },
+        {
+          "rank": 3,
+          "nat": "FIN",
+          "name": "Seija Hyytiäinen"
+        }
+      ]
+    },
+    {
+      "season_id": "8990",
+      "race_id": "BT8990SWRLCP03SMSP",
+      "status": "held",
+      "place": "Ruhpolding",
+      "source": "https://en.wikipedia.org/wiki/1989–90_Biathlon_World_Cup",
+      "date": "1990-01-25",
+      "podium": [
+        {
+          "rank": 1,
+          "nat": "URS",
+          "name": "Juri Kashkarov"
+        },
+        {
+          "rank": 2,
+          "nat": "GDR",
+          "name": "Birk Anders"
+        },
+        {
+          "rank": 3,
+          "nat": "URS",
+          "name": "Valeriy Medvedtsev"
+        }
+      ],
+      "note": "L'individuel du 27 janvier (BT8990SWRLCP03SMIN) ne compte que 3 classés chez l'IBU."
+    },
+    {
+      "season_id": "8990",
+      "race_id": "BT8990SWRLCP04SMIN",
+      "status": "held",
+      "place": "Walchsee",
+      "source": "https://en.wikipedia.org/wiki/1989–90_Biathlon_World_Cup",
+      "date": "1990-02-01",
+      "podium": [
+        {
+          "rank": 1,
+          "nat": "GDR",
+          "name": "Birk Anders"
+        },
+        {
+          "rank": 2,
+          "nat": "NOR",
+          "name": "Frode Løberg"
+        },
+        {
+          "rank": 3,
+          "nat": "NOR",
+          "name": "Eirik Kvalfoss"
+        }
+      ]
+    },
+    {
+      "season_id": "8990",
+      "race_id": "BT8990SWRLCP05SMIN",
+      "status": "cancelled",
+      "place": "Oslo Holmenkollen",
+      "source": "https://en.wikipedia.org/wiki/1989–90_Biathlon_World_Cup",
+      "date": "1990-03-06",
+      "note": "Annulé : l'individuel des Mondiaux s'est couru à Minsk."
+    },
+    {
+      "season_id": "8990",
+      "race_id": "BT8990SWRLCP05SWIN",
+      "status": "held",
+      "place": "Oslo Holmenkollen",
+      "source": "https://en.wikipedia.org/wiki/1989–90_Biathlon_World_Cup",
+      "date": "1990-03-06",
+      "podium": [
+        {
+          "rank": 1,
+          "nat": "URS",
+          "name": "Svetlana Davidova"
+        },
+        {
+          "rank": 2,
+          "nat": "URS",
+          "name": "Elena Golovina"
+        },
+        {
+          "rank": 3,
+          "nat": "FRG",
+          "name": "Petra Schaaf"
+        }
+      ]
+    },
+    {
+      "season_id": "9091",
+      "race_id": "BT9091SWRLCP06SMIN",
+      "status": "held",
+      "place": "Canmore",
+      "source": "https://en.wikipedia.org/wiki/1990–91_Biathlon_World_Cup",
+      "date": "1991-03-14",
+      "podium": [
+        {
+          "rank": 1,
+          "nat": "FRA",
+          "name": "Hervé Flandin"
+        },
+        {
+          "rank": 2,
+          "nat": "FRA",
+          "name": "Patrice Bailly-Salins"
+        },
+        {
+          "rank": 3,
+          "nat": "USA",
+          "name": "Josh Thompson"
+        }
+      ]
+    },
+    {
+      "season_id": "9091",
+      "race_id": "BT9091SWRLCP06SWIN",
+      "status": "held",
+      "place": "Canmore",
+      "source": "https://en.wikipedia.org/wiki/1990–91_Biathlon_World_Cup",
+      "date": "1991-03-14",
+      "podium": [
+        {
+          "rank": 1,
+          "nat": "NOR",
+          "name": "Elin Kristiansen"
+        },
+        {
+          "rank": 2,
+          "nat": "URS",
+          "name": "Svetlana Davidova"
+        },
+        {
+          "rank": 3,
+          "nat": "CAN",
+          "name": "Myriam Bédard"
+        }
+      ]
+    },
+    {
+      "season_id": "9192",
+      "race_id": "BT9192SWRLCP01SMRL",
+      "status": "unconfirmed",
+      "place": "Hochfilzen",
+      "source": "https://en.wikipedia.org/wiki/1991–92_Biathlon_World_Cup",
+      "note": "Le calendrier de la source marque un relais, sans date ni podium."
+    },
+    {
+      "season_id": "9192",
+      "race_id": "BT9192SWRLCP01SWRL",
+      "status": "unconfirmed",
+      "place": "Hochfilzen",
+      "source": "https://en.wikipedia.org/wiki/1991–92_Biathlon_World_Cup",
+      "note": "Le calendrier de la source marque un relais, sans date ni podium."
+    },
+    {
+      "season_id": "9192",
+      "race_id": "BT9192SWRLCP04SMRL",
+      "status": "unconfirmed",
+      "place": "Oslo Holmenkollen",
+      "source": "https://en.wikipedia.org/wiki/1991–92_Biathlon_World_Cup",
+      "note": "Le calendrier de la source marque un relais, sans date ni podium."
+    },
+    {
+      "season_id": "9192",
+      "race_id": "BT9192SWRLCP04SWRL",
+      "status": "unconfirmed",
+      "place": "Oslo Holmenkollen",
+      "source": "https://en.wikipedia.org/wiki/1991–92_Biathlon_World_Cup",
+      "note": "Le calendrier de la source marque un relais, sans date ni podium."
+    },
+    {
+      "season_id": "9192",
+      "race_id": "BT9192SWRLCP06SMRL",
+      "status": "not_listed",
+      "place": "Novosibirsk",
+      "source": "https://en.wikipedia.org/wiki/1991–92_Biathlon_World_Cup",
+      "note": "Aucun relais à Novosibirsk dans la source : une épreuve par équipes y figure à la place."
+    },
+    {
+      "season_id": "9192",
+      "race_id": "BT9192SWRLCP06SWRL",
+      "status": "not_listed",
+      "place": "Novosibirsk",
+      "source": "https://en.wikipedia.org/wiki/1991–92_Biathlon_World_Cup",
+      "note": "Aucun relais à Novosibirsk dans la source : une épreuve par équipes y figure à la place."
+    },
+    {
+      "season_id": "9495",
+      "race_id": "BT9495SWRLCP03SMRL",
+      "status": "not_listed",
+      "place": "Oberhof",
+      "source": "https://en.wikipedia.org/wiki/1994–95_Biathlon_World_Cup",
+      "note": "Aucun relais à Oberhof dans la source ; l'IBU publie les épreuves par équipes du 22 janvier."
+    },
+    {
+      "season_id": "9495",
+      "race_id": "BT9495SWRLCP03SWRL",
+      "status": "not_listed",
+      "place": "Oberhof",
+      "source": "https://en.wikipedia.org/wiki/1994–95_Biathlon_World_Cup",
+      "note": "Aucun relais à Oberhof dans la source ; l'IBU publie les épreuves par équipes du 22 janvier."
+    },
+    {
+      "season_id": "9596",
+      "race_id": "BT9596SWRLCP01SMRL",
+      "status": "held",
+      "place": "Östersund",
+      "source": "https://en.wikipedia.org/wiki/1995–96_Biathlon_World_Cup",
+      "date": "1995-12-10",
+      "podium": [
+        {
+          "rank": 1,
+          "nat": "RUS",
+          "members": [
+            "Viktor Maigourov",
+            "Vladimir Drachev",
+            "Pavel Mouslimov",
+            "Alexei Kobelev"
+          ]
+        },
+        {
+          "rank": 2,
+          "nat": "GER",
+          "members": [
+            "Ricco Gross",
+            "Mark Kirchner",
+            "Frank Luck",
+            "Sven Fischer"
+          ]
+        },
+        {
+          "rank": 3,
+          "nat": "AUT",
+          "members": [
+            "Hannes Obererlacher",
+            "Wolfgang Perner",
+            "Reinhard Neuner",
+            "Ludwig Gredler"
+          ]
+        }
+      ],
+      "note": "L'IBU date la course du 12 janvier 1995."
+    },
+    {
+      "season_id": "9596",
+      "race_id": "BT9596SWRLCP01SWRL",
+      "status": "held",
+      "place": "Östersund",
+      "source": "https://en.wikipedia.org/wiki/1995–96_Biathlon_World_Cup",
+      "date": "1995-12-10",
+      "podium": [
+        {
+          "rank": 1,
+          "nat": "GER",
+          "members": [
+            "Uschi Disl",
+            "Katrin Apel",
+            "Martina Zellner",
+            "Petra Behle"
+          ]
+        },
+        {
+          "rank": 2,
+          "nat": "UKR",
+          "members": [
+            "Tetyana Vodopyanova",
+            "Olena Petrova",
+            "Olena Zubrilova",
+            "Valentina Tserbe-Nessina"
+          ]
+        },
+        {
+          "rank": 3,
+          "nat": "RUS",
+          "members": [
+            "Olga Anisimova",
+            "Olga Melnik",
+            "Galina Kukleva",
+            "Irina Mileshina"
+          ]
+        }
+      ],
+      "note": "L'IBU date la course du 12 janvier 1995."
+    },
+    {
+      "season_id": "9596",
+      "race_id": "BT9596SWRLCP02SMRL",
+      "status": "held",
+      "place": "Oslo Holmenkollen",
+      "source": "https://en.wikipedia.org/wiki/1995–96_Biathlon_World_Cup",
+      "date": "1995-12-17",
+      "podium": [
+        {
+          "rank": 1,
+          "nat": "RUS",
+          "members": [
+            "Viktor Maigourov",
+            "Vladimir Drachev",
+            "Sergei Tarasov",
+            "Pavel Mouslimov"
+          ]
+        },
+        {
+          "rank": 2,
+          "nat": "GER",
+          "members": [
+            "Ricco Gross",
+            "Mark Kirchner",
+            "Frank Luck",
+            "Sven Fischer"
+          ]
+        },
+        {
+          "rank": 3,
+          "nat": "NOR",
+          "members": [
+            "Ole Einar Bjørndalen",
+            "Egil Gjelland",
+            "Frode Andresen",
+            "Jon Åge Tyldum"
+          ]
+        }
+      ],
+      "note": "L'IBU date la course du 12 janvier 1995."
+    },
+    {
+      "season_id": "9596",
+      "race_id": "BT9596SWRLCP02SWRL",
+      "status": "held",
+      "place": "Oslo Holmenkollen",
+      "source": "https://en.wikipedia.org/wiki/1995–96_Biathlon_World_Cup",
+      "date": "1995-12-17",
+      "podium": [
+        {
+          "rank": 1,
+          "nat": "GER",
+          "members": [
+            "Uschi Disl",
+            "Katrin Apel",
+            "Martina Zellner",
+            "Petra Behle"
+          ]
+        },
+        {
+          "rank": 2,
+          "nat": "NOR",
+          "members": [
+            "Ann-Elen Skjelbreid",
+            "Annette Sikveland",
+            "Hildegunn Mikkelsplass",
+            "Liv Grete Skjelbreid"
+          ]
+        },
+        {
+          "rank": 3,
+          "nat": "FRA",
+          "members": [
+            "Corinne Niogret",
+            "Florence Baverel",
+            "Emmanuelle Claret",
+            "Anne Briand"
+          ]
+        }
+      ],
+      "note": "L'IBU date la course du 12 janvier 1995."
+    }
+  ]
+}
